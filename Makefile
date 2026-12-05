@@ -9,5 +9,9 @@ setup:
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
 
+run:
+	./run.sh examples/web_server.conf
+	./run.sh examples/game_level.conf
+
 clean:
 	find src tests -name __pycache__ -type d -exec rm -rf {} +
