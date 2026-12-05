@@ -1,0 +1,26 @@
+start: declaration*
+
+declaration: _VAR NAME "=" value ";"
+
+?value: NUMBER
+      | STRING
+      | array
+      | constant
+
+array: "(" (value ("," value)*)? ")"
+
+constant: _CONST_OPEN NAME _CONST_CLOSE
+
+_VAR: /var(?![_a-zA-Z0-9])/
+_CONST_OPEN: "^{"
+_CONST_CLOSE: "}"
+
+NUMBER: /[+-]?([1-9][0-9]*|0)/
+STRING: /\[\[.*?\]\]/s
+NAME: /[_A-Z][_a-zA-Z0-9]*/
+
+COMMENT: /#=.*?=#/s
+WHITESPACE: /\s+/
+
+%ignore COMMENT
+%ignore WHITESPACE
