@@ -44,6 +44,11 @@ class ErrorTest(unittest.TestCase):
                 with self.assertRaisesRegex(ConfigError, pattern):
                     translate(text)
 
+    def test_expected_list_is_precise(self):
+        """Перечисляется только то, что действительно допустимо."""
+        with self.assertRaisesRegex(ConfigError, "ожидалось: ';'$"):
+            translate("var A = 1\nvar B = 2;")
+
     def test_cli_success(self):
         """JSON выводится в стандартный вывод."""
         code, output, errors = run_cli("var A = ([[ы]], 2);")

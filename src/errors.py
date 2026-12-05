@@ -42,7 +42,7 @@ def _expected(error):
     if isinstance(error, UnexpectedCharacters):
         terminals = error.allowed
     else:
-        terminals = error.expected
+        terminals = error.accepts or error.expected
     names = [EXPECTED_NAMES.get(item) for item in terminals or ()]
     return ", ".join(sorted(name for name in names if name))
 
@@ -52,8 +52,10 @@ def syntax_error(error, text):
     position = ""
     if isinstance(error, UnexpectedCharacters) or error.token.type != "$END":
         position = f"строка {error.line}, столбец {error.column}: "
-    message = position + _reason(error, text)
+    reason = _reason(error, text)
+    message = position + reason
     expected = _expected(error)
-    if expected:
+    unclosed = reason in [name for _, name in UNCLOSED]
+    if expected and not unclosed:
         message += f"; ожидалось: {expected}"
     return ConfigError(message)
