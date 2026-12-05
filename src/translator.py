@@ -1,8 +1,9 @@
 """Вычисление констант и перевод дерева разбора в данные Python."""
 
 from lark import Token
+from lark.exceptions import UnexpectedInput
 
-from errors import ConfigError
+from errors import ConfigError, syntax_error
 from syntax import parse
 
 
@@ -35,15 +36,23 @@ def lookup(name, constants):
     return constants[name]
 
 
+def parse_checked(text):
+    """Разобрать текст, заменив ошибки Lark на ConfigError."""
+    try:
+        return parse(text)
+    except UnexpectedInput as error:
+        raise syntax_error(error, text) from error
+
+
 def translate(text):
     """Перевести текст программы в словарь 'имя: значение'.
 
     Исключения:
-        ConfigError: константа не объявлена или объявлена повторно.
-        lark.exceptions.UnexpectedInput: синтаксическая ошибка.
+        ConfigError: синтаксическая ошибка, константа не объявлена
+            или объявлена повторно.
     """
     constants = {}
-    for declaration in parse(text).children:
+    for declaration in parse_checked(text).children:
         name, node = declaration.children
         if name in constants:
             raise ConfigError(
